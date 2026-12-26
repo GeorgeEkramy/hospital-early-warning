@@ -14,7 +14,11 @@ within 30 days. The ward chooses how often the alarm may ring.**
 
 | The ward, highest risk first | Choosing the alarm rate | In Arabic, right to left | On a phone |
 |---|---|---|---|
-| <img src="docs/screenshots/ward.png" alt="Three patients sorted by risk, one ringing"> | <img src="docs/screenshots/alarms.png" alt="A slider trading cases found against false alarms"> | <img src="docs/screenshots/watch-arabic.png" alt="The same patient in Arabic"> | <img src="docs/screenshots/phone.png" alt="The result on a small screen" width="200"> |
+| <img src="docs/screenshots/ward.png" alt="Patients sorted by risk, one ringing and one answered, with the ward's own alarm record"> | <img src="docs/screenshots/alarms.png" alt="A slider trading cases found against false alarms"> | <img src="docs/screenshots/watch-arabic.png" alt="The same patient in Arabic"> | <img src="docs/screenshots/phone.png" alt="The result on a small screen" width="200"> |
+
+| Answering an alarm | Handover note | Follow-up plan |
+|---|---|---|
+| <img src="docs/screenshots/answered.png" alt="A patient treated as sepsis, with the first hour's steps and countdown"> | <img src="docs/screenshots/handover.png" alt="A handover note in Situation, Background, Assessment, Recommendation form"> | <img src="docs/screenshots/followup.png" alt="Dated follow-up steps for a patient likely to come back"> |
 
 ## Contents
 
@@ -42,7 +46,7 @@ point scores such as NEWS2, which fire so often that staff stop listening. An al
 
 | Person | What they get |
 |---|---|
-| Nurse or junior doctor | Which patient to look at first, and what changed |
+| Nurse or junior doctor | Which patient to look at first, what changed, and a handover note ready to copy |
 | Ward lead | A setting that says how many false alarms a day to accept, and what that costs in missed cases |
 | Discharge planner | Who to phone or visit first after they go home |
 | Hospital software | The same estimate over a FHIR R4 endpoint |
@@ -56,8 +60,12 @@ flowchart LR
     check -->|yes| model["Sepsis model<br/>past hours only"]
     model --> alarm["Alarm above the ward's setting,<br/>then quiet for 8 hours"]
     model --> why["What moved the estimate"]
-    obs --> news["NEWS2, for comparison"]
+    obs --> news["NEWS2 and the response it asks for"]
+    alarm --> answer["Answered by a person,<br/>first-hour checklist"]
+    answer --> note["SBAR handover note"]
+    answer --> record["Ward's own alarm record"]
     leave["Discharge form"] --> back["Chance of return<br/>within 30 days"]
+    back --> plan["Follow-up plan with dates"]
 ```
 
 - **Watch a patient** without an account: type hour by hour, upload a CSV, or load a made-up patient.
@@ -65,7 +73,17 @@ flowchart LR
 - **Set the alarm**: move one slider and see cases found, false alarms a day and how many alarms are right.
 - **It abstains** when too little was measured, instead of guessing.
 - **Explains** each estimate by the inputs that moved it.
-- **Plans discharge**: the chance of coming back within 30 days, with its reasons.
+- **Scores NEWS2** beside the model, counting new confusion and added oxygen when they are recorded, and says
+  what response the Royal College of Physicians chart asks for.
+- **Answers an alarm**: who decided what, and when. For suspected sepsis, the five steps of the
+  Surviving Sepsis Campaign hour-1 bundle are ticked off
+  against a countdown.
+- **Writes the handover** (SBAR) from what is recorded, in the reader's language. It is built in the browser,
+  to copy or print.
+- **Watches its own alarm**: alarms per patient-day on this ward beside the rate seen in testing, and what was
+  decided about them. A setting that suits one hospital can ring too often in another.
+- **Plans discharge**: the chance of coming back within 30 days, with its reasons, and for raised risk a dated
+  follow-up list to print.
 
 ## How good is it
 
@@ -183,6 +201,9 @@ python -m wardwatch_ml.figures --sepsis data/raw/sepsis2019/sepsis.parquet \
 | `GET /api/v1/model` | none | Measured results of both models |
 | `POST /api/v1/fhir/assess` | session or API key | FHIR R4 Bundle in, RiskAssessment and Flag out |
 | `/api/v1/patients` | session | Save, add an hour, list, export (CSV), remove |
+| `POST /api/v1/patients/{id}/responses` | session | Record what was decided about an alarm |
+| `PATCH /api/v1/patients/{id}/steps/{name}` | session | Tick or untick a step of the first hour |
+| `GET /api/v1/patients/record` | session | How often the alarm rings on this ward |
 
 ```bash
 curl -s http://localhost:8080/api/v1/watch -H 'Content-Type: application/json' -d '{
@@ -197,7 +218,7 @@ out. It is a mock, not certified.
 ## Security and privacy
 
 - Estimating **stores nothing**, and request bodies never reach the logs.
-- Saved observations are **encrypted at rest**; each account sees only its own, administrators included.
+- Saved observations and the answers to alarms are **encrypted at rest**; each account sees only its own, administrators included.
 - Patients are kept under a bed or nickname, never a name.
 - The optional **public demo** shows made-up patients and can save or remove nothing.
 - Argon2id passwords, rotating refresh tokens in `HttpOnly` cookies, optional two-step sign-in (TOTP),
@@ -255,6 +276,9 @@ python deploy/a11y_audit.py http://localhost:8080 frontend/node_modules/axe-core
 - Learnt from US patients. **Not validated** anywhere else, and not tried on patients at all.
 - Sepsis comes from intensive care; return within 30 days from people with diabetes, 1999-2008.
 - Adults only.
+- The first-hour list is a reminder, not an order set; a hospital's own protocol comes first.
+- The ward's alarm record counts only the patients saved in that account, and cannot say which alarms were right.
+- Evidence that follow-up after discharge cuts readmissions is mixed.
 - Not certified as a medical device.
 
 [Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md) · [MIT licence](LICENSE)

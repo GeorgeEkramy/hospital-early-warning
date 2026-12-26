@@ -56,6 +56,8 @@ frontend/src/       React, one page per task, ten languages
 - **The same function builds inputs in training and serving**, and a test checks that no hour sees the future.
 - **The alarm rule is one function**, used to choose the threshold, to report the results and to mark alarms
   on screen. What is measured is what rings.
+- **A person's answer is kept apart from the model's estimate.** Answering an alarm never changes a score; it
+  marks the alarm as seen for as long as the alarm would stay quiet anyway.
 - **The threshold is the ward's choice.** The model gives probabilities; how often it may ring is decided
   from the measured trade-off, and sent with the request.
 - **It abstains.** With fewer than three kinds of vital sign there is no number.
