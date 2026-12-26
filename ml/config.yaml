@@ -1,0 +1,35 @@
+seed: 7
+
+readmission:
+  folds: 5
+  max_rounds: 3000
+  patience: 100
+  lightgbm:
+    objective: binary
+    learning_rate: 0.02
+    num_leaves: 15
+    min_child_samples: 200
+    subsample: 0.8
+    subsample_freq: 1
+    colsample_bytree: 0.7
+    reg_lambda: 5
+    num_threads: 0
+    verbose: -1
+
+sepsis:
+  validation_share: 0.2  # patients of the home hospital held back to stop training and choose thresholds
+  max_rounds: 1500
+  patience: 100
+  news2_alarm: 5  # the score at which NEWS2 asks for an urgent review
+  lightgbm:
+    objective: binary
+    metric: average_precision
+    learning_rate: 0.02
+    num_leaves: 31
+    min_child_samples: 500
+    subsample: 0.7
+    subsample_freq: 1
+    colsample_bytree: 0.5
+    reg_lambda: 10
+    num_threads: 0
+    verbose: -1

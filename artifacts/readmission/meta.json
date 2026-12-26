@@ -1,0 +1,223 @@
+{
+ "stays": 99343,
+ "patients": 69990,
+ "columns": [
+  "age",
+  "male",
+  "days",
+  "diagnoses",
+  "medicines",
+  "labs",
+  "procedures",
+  "inpatient",
+  "emergency",
+  "outpatient",
+  "earlier_stays",
+  "admission",
+  "discharged_to",
+  "diagnosis",
+  "insulin",
+  "medicine_changed",
+  "a1c"
+ ],
+ "rounds": 560,
+ "auc": 0.6735,
+ "average_precision": 0.2249,
+ "rate": 0.1139,
+ "auc_interval": [
+  0.667,
+  0.679
+ ],
+ "simple_score": {
+  "auc": 0.564,
+  "average_precision": 0.1356,
+  "rate": 0.1139
+ },
+ "past_stays_only": {
+  "auc": 0.6073,
+  "average_precision": 0.1756,
+  "rate": 0.1139
+ },
+ "top_tenth": {
+  "returned": 0.2693,
+  "share_of_all": 0.2364
+ },
+ "usual": 0.1139,
+ "high": 0.1967,
+ "calibration": [
+  {
+   "said": 0.0406,
+   "happened": 0.0393,
+   "rows": 9935
+  },
+  {
+   "said": 0.0557,
+   "happened": 0.0573,
+   "rows": 9935
+  },
+  {
+   "said": 0.0661,
+   "happened": 0.0618,
+   "rows": 9935
+  },
+  {
+   "said": 0.0767,
+   "happened": 0.0767,
+   "rows": 9934
+  },
+  {
+   "said": 0.089,
+   "happened": 0.0914,
+   "rows": 9934
+  },
+  {
+   "said": 0.1039,
+   "happened": 0.1049,
+   "rows": 9934
+  },
+  {
+   "said": 0.1209,
+   "happened": 0.1212,
+   "rows": 9934
+  },
+  {
+   "said": 0.1417,
+   "happened": 0.1447,
+   "rows": 9934
+  },
+  {
+   "said": 0.1733,
+   "happened": 0.1724,
+   "rows": 9934
+  },
+  {
+   "said": 0.2672,
+   "happened": 0.2693,
+   "rows": 9934
+  }
+ ],
+ "decisions": [
+  {
+   "level": 0.05,
+   "model": 0.0684,
+   "everyone": 0.0673
+  },
+  {
+   "level": 0.08,
+   "model": 0.0464,
+   "everyone": 0.0368
+  },
+  {
+   "level": 0.1,
+   "model": 0.0349,
+   "everyone": 0.0154
+  },
+  {
+   "level": 0.12,
+   "model": 0.026,
+   "everyone": -0.0069
+  },
+  {
+   "level": 0.15,
+   "model": 0.0168,
+   "everyone": -0.0425
+  },
+  {
+   "level": 0.2,
+   "model": 0.0088,
+   "everyone": -0.1076
+  },
+  {
+   "level": 0.25,
+   "model": 0.0053,
+   "everyone": -0.1815
+  },
+  {
+   "level": 0.3,
+   "model": 0.003,
+   "everyone": -0.2659
+  }
+ ],
+ "groups": [
+  {
+   "group": "women",
+   "rows": 53457,
+   "rate": 0.1146,
+   "auc": 0.675,
+   "said": 0.1146
+  },
+  {
+   "group": "men",
+   "rows": 45886,
+   "rate": 0.113,
+   "auc": 0.672,
+   "said": 0.1122
+  },
+  {
+   "group": "age under 45",
+   "rows": 6263,
+   "rate": 0.1122,
+   "auc": 0.763,
+   "said": 0.1104
+  },
+  {
+   "group": "age 45-64",
+   "rows": 26667,
+   "rate": 0.1009,
+   "auc": 0.698,
+   "said": 0.1013
+  },
+  {
+   "group": "age 65 and over",
+   "rows": 66413,
+   "rate": 0.1193,
+   "auc": 0.65,
+   "said": 0.1187
+  },
+  {
+   "group": "AfricanAmerican",
+   "rows": 18772,
+   "rate": 0.1145,
+   "auc": 0.67,
+   "said": 0.1143
+  },
+  {
+   "group": "Asian",
+   "rows": 628,
+   "rate": 0.1035,
+   "auc": 0.701,
+   "said": 0.1008
+  },
+  {
+   "group": "Caucasian",
+   "rows": 74220,
+   "rate": 0.1153,
+   "auc": 0.671,
+   "said": 0.1145
+  },
+  {
+   "group": "Hispanic",
+   "rows": 2017,
+   "rate": 0.1051,
+   "auc": 0.735,
+   "said": 0.1041
+  },
+  {
+   "group": "Other",
+   "rows": 1472,
+   "rate": 0.0978,
+   "auc": 0.698,
+   "said": 0.1038
+  },
+  {
+   "group": "not recorded",
+   "rows": 2234,
+   "rate": 0.0842,
+   "auc": 0.68,
+   "said": 0.0936
+  }
+ ],
+ "sha256": {
+  "model.txt.gz": "9990ed4a34abe1aef9300466d1e0995b525819c755e58a6ee16dbdbe78f99b39"
+ }
+}
