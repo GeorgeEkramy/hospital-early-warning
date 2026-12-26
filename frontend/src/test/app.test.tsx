@@ -128,6 +128,20 @@ describe("watching a patient", () => {
     expect(await problems()).toEqual([]);
   });
 
+  it("plans a follow-up with dates for somebody likely to come back", async () => {
+    server({ "/readmission": { probability: 0.31, band: "high", usual: 0.11, reasons: [["inpatient", 0.6]] } }, "");
+    renderApp("/discharge");
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Estimate the chance" }));
+    const day = await screen.findByLabelText("Day they go home");
+    await user.clear(day);
+    await user.type(day, "2026-03-30");
+
+    expect(screen.getByText("Phone them by 2 Apr 2026.")).toBeInTheDocument();
+    expect(screen.getByText("Appointment by 2 Apr 2026.")).toBeInTheDocument();
+    expect(await problems()).toEqual([]);
+  });
+
   it("lets the demo look but not add", async () => {
     server({ "/patients/3": { ...PATIENT, hours: EXAMPLES[0]!.hours, watch: WATCH, responses: [] }, "/reference": REFERENCE }, "demo-visitor");
     renderApp("/ward/3");

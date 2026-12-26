@@ -2,6 +2,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { TrendingDown, TrendingUp } from "lucide-react";
 import type { FormEvent } from "react";
+import { FollowUpPlan } from "../components/FollowUpPlan";
 import { Badge, Button, Card, ErrorNote, Field, PageHeader, Select, Stat, Warning } from "../components/ui";
 import * as api from "../lib/api";
 import { chance } from "../lib/format";
@@ -79,6 +80,7 @@ export default function Discharge() {
               <Stat label={t("Back within 30 days")} value={chance(result.probability)} note={<Badge tone={BANDS[result.band].tone}>{BANDS[result.band].words()}</Badge>} />
               <Stat label={t("Usual among patients like those it learnt from")} value={chance(result.usual)} />
             </div>
+            {result.band !== "usual" && <FollowUpPlan band={result.band} />}
             <Card title={t("What moved the estimate")}>
               <ul className="space-y-2 text-sm">
                 {result.reasons.map(([name, moved]) => (
