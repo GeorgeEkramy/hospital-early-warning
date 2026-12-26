@@ -1,0 +1,82 @@
+"""Plain data objects, independent of the web framework and the database."""
+
+from dataclasses import dataclass, field
+from datetime import datetime
+from enum import StrEnum
+
+DEMO_USERNAME = "demo-visitor"  # the shared account of the optional public demo
+
+
+class Role(StrEnum):
+    ANALYST = "analyst"
+    ADMIN = "admin"
+
+
+@dataclass(frozen=True)
+class User:
+    id: int
+    username: str
+    password_hash: str
+    role: Role
+    active: bool = True
+
+
+@dataclass(frozen=True)
+class SecondFactor:
+    """An authenticator app on an account. In use once a first code has confirmed it."""
+
+    sealed_secret: str
+    confirmed: bool = False
+    last_step: int = 0  # the 30-second step of the last accepted code, which cannot be used again
+
+
+@dataclass(frozen=True)
+class ApiKey:
+    """A key a program uses. Only its first characters are kept in the clear, to tell keys apart."""
+
+    id: int
+    name: str
+    prefix: str
+    created_at: datetime
+    last_used_at: datetime | None = None
+
+
+@dataclass(frozen=True)
+class Principal:
+    """The authenticated caller, as proven by the access token."""
+
+    id: int
+    username: str
+    role: Role
+
+
+@dataclass(frozen=True)
+class Stay:
+    """One patient somebody is watching: what was observed hour by hour, and the latest estimate."""
+
+    label: str  # a bed or a nickname, never a real name
+    age: int
+    male: bool
+    hours: list[dict]  # {"hour": n, "values": {signal: number}}, oldest first
+    created_by: str
+    risk: float | None = None  # None until enough vital signs were measured
+    news2: int = 0
+    alarm: bool = False  # the latest hour rings
+    id: int | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+
+
+@dataclass(frozen=True)
+class AuditEvent:
+    actor: str
+    action: str
+    detail: str = ""
+    ip: str = ""
+    at: datetime | None = None
+
+
+@dataclass(frozen=True)
+class Page[T]:
+    items: list[T] = field(default_factory=list)
+    total: int = 0
