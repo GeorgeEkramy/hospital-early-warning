@@ -115,6 +115,12 @@ people of 65 and over (0.65).
 
 ![Inputs by share of gain](figures/importance.png)
 
+## NEWS2 in the app
+
+The comparison above uses NEWS2 without consciousness and added oxygen, because the training data records
+neither. In the app both count when somebody records them, so the score shown there can be higher than the one
+the model was compared with. Neither changes the model's estimate.
+
 ## Intended use, and not
 
 - **For**: showing how an early-warning system can be measured, explained and set to an alarm budget.

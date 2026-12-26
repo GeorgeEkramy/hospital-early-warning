@@ -126,7 +126,11 @@ def watch_example(audit: Audit, page, label: str, say: Say) -> None:
 
 def discharge(audit: Audit, page, base: str, label: str, say: Say) -> None:
     page.goto(f"{base}/discharge")
+    # enough earlier admissions to be offered the follow-up plan as well
+    for field, value in (("Hospital stays in the last year", "3"), ("Days in hospital", "8")):
+        page.get_by_label(say(field), exact=True).fill(value)
     page.get_by_role("button", name=say("Estimate the chance")).click()
+    page.get_by_role("heading", name=say("Follow-up to arrange")).wait_for()
     page.get_by_role("heading", name=say("What moved the estimate")).wait_for()
     audit.check(page, f"{label} discharge result")
     audit.walk_focus(page, f"{label} discharge focus", steps=25)
@@ -202,6 +206,12 @@ def console(audit: Audit, page, base: str, label: str, say: Say, password: str) 
     page.locator("main a[href^='/ward/']").first.click()
     page.get_by_role("heading", name=say("Add the next observations")).wait_for()
     audit.check(page, f"{label} one patient")
+    page.get_by_role("button", name=say("Treating as sepsis")).click()
+    page.get_by_role("checkbox").first.click()
+    page.locator("input[type=checkbox]:checked").first.wait_for()
+    page.get_by_role("button", name=say("Write the note")).click()
+    page.get_by_role("heading", name=say("Recommendation")).wait_for()
+    audit.check(page, f"{label} answered alarm and handover")
     page.get_by_role("button", name=say("Remove"), exact=True).click()
     audit.check(page, f"{label} confirm removal")
     page.get_by_role("button", name=say("Press again to remove for good")).click()
