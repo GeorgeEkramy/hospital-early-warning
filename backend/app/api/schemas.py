@@ -137,6 +137,13 @@ Age = Annotated[int, Field(ge=18, le=120)]
 class HourIn(Strict):
     hour: int = Field(ge=0, le=1000)  # hours since the patient arrived
     values: dict[SignalKey, float] = Field(max_length=len(SIGNALS))
+    confused: bool | None = None  # new confusion, or anything but alert (NEWS2 only)
+    oxygen: bool | None = None  # breathing added oxygen (NEWS2 only)
+
+    def record(self) -> dict:
+        """As it is stored and scored: what was not recorded is left out."""
+        asked = self.model_dump(include={"confused", "oxygen"}, exclude_none=True)
+        return {"hour": self.hour, "values": dict(self.values)} | asked
 
     @field_validator("values")
     @classmethod
@@ -166,7 +173,7 @@ class WatchRequest(Strict):
         return self
 
     def records(self) -> list[dict]:
-        return [{"hour": h.hour, "values": dict(h.values)} for h in self.hours]
+        return [h.record() for h in self.hours]
 
 
 class PatientRequest(WatchRequest):
@@ -177,12 +184,14 @@ class HourView(BaseModel):
     hour: int
     risk: float
     news2: int
+    response: Literal["routine", "nurse", "ward", "urgent", "emergency"]
     alarm: bool
 
 
 class WatchView(BaseModel):
     enough: bool
     vitals_seen: int
+    consciousness: bool
     threshold: float
     usual: float
     reasons: list[tuple[str, float]]

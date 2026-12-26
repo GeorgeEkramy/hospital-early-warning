@@ -53,7 +53,7 @@ def one(stay_id: int, wards: Wards) -> PatientDetail:
 
 @router.post("/{stay_id}/hours", dependencies=[OwnAccount, user_limit("limit_predict")])
 def add_hour(stay_id: int, body: HourIn, wards: Wards) -> PatientDetail:
-    return _detail(*wards.add_hour(stay_id, body.hour, dict(body.values)))
+    return _detail(*wards.add_hour(stay_id, body.record()))
 
 
 @router.delete("/{stay_id}", status_code=204, dependencies=[OwnAccount])

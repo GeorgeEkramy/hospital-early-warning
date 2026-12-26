@@ -3,13 +3,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useNavigate, useParams } from "react-router";
-import { Button, Card, ErrorNote, Field, Loading, PageHeader } from "../components/ui";
+import { Button, Card, ErrorNote, Field, Loading, PageHeader, Select } from "../components/ui";
 import { WatchResult } from "../components/WatchResult";
 import * as api from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { whole } from "../lib/format";
-import type { PatientDetail, Signal } from "../lib/types";
-import { signalName } from "../lib/words";
+import type { HourIn, PatientDetail, Signal } from "../lib/types";
+import { ASKED, signalName } from "../lib/words";
 import { msg, t } from "../i18n";
 import { nameOf } from "./Ward";
 
@@ -61,7 +61,7 @@ function NextHour({ patient, signals, onSaved }: { patient: PatientDetail; signa
   const queries = useQueryClient();
   const last = patient.hours.at(-1)!.hour;
   const add = useMutation({
-    mutationFn: (body: { hour: number; values: Record<string, number> }) => api.post<PatientDetail>(`/patients/${patient.id}/hours`, body),
+    mutationFn: (body: HourIn) => api.post<PatientDetail>(`/patients/${patient.id}/hours`, body),
     onSuccess: (saved) => {
       onSaved(saved);
       void queries.invalidateQueries({ queryKey: ["patients"], exact: true });
@@ -74,7 +74,8 @@ function NextHour({ patient, signals, onSaved }: { patient: PatientDetail; signa
     const form = event.currentTarget;
     const data = new FormData(form);
     const values = Object.fromEntries(signals.flatMap((s) => (data.get(s.key) ? [[s.key, Number(data.get(s.key))]] : [])));
-    add.mutate({ hour: Number(data.get("hour")), values }, { onSuccess: () => form.reset() });
+    const asked = Object.fromEntries(ASKED.flatMap(([key]) => (data.get(key) ? [[key, data.get(key) === "yes"]] : [])));
+    add.mutate({ hour: Number(data.get("hour")), values, ...asked }, { onSuccess: () => form.reset() });
   }
 
   return (
@@ -87,6 +88,13 @@ function NextHour({ patient, signals, onSaved }: { patient: PatientDetail; signa
             .map((s) => (
               <Field key={s.key} label={signalName(s.key)} hint={s.unit || undefined} name={s.key} type="number" step="any" min={s.low} max={s.high} />
             ))}
+          {ASKED.map(([key, name]) => (
+            <Select key={key} label={t(name)} name={key} defaultValue="">
+              <option value="">–</option>
+              <option value="no">{t("No")}</option>
+              <option value="yes">{t("Yes")}</option>
+            </Select>
+          ))}
         </div>
         <div className="flex flex-wrap gap-2">
           <Button type="submit" variant="primary" busy={add.isPending}>

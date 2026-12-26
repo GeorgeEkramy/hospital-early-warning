@@ -48,8 +48,9 @@ const WATCH = {
   vitals_seen: 3,
   threshold: 0.03,
   usual: 0.018,
+  consciousness: true,
   reasons: [["HR_change", 0.8], ["ICULOS", -0.1]],
-  hours: [{ hour: 1, risk: 0.01, news2: 0, alarm: false }, { hour: 2, risk: 0.09, news2: 7, alarm: true }],
+  hours: [{ hour: 1, risk: 0.01, news2: 0, response: "routine", alarm: false }, { hour: 2, risk: 0.09, news2: 7, response: "emergency", alarm: true }],
 };
 const PATIENT = { id: 3, label: "Bed 4", age: 68, male: true, risk: 0.09, news2: 7, alarm: true, updated_at: "2026-05-01T10:00:00Z" };
 const alarm = (threshold: number, sensitivity: number, falseDay: number) => ({ threshold, sensitivity, false_alarms_per_patient_day: falseDay, alarm_precision: 0.08, median_hours_before_onset: 7, utility: 0.4 });
@@ -71,6 +72,7 @@ describe("watching a patient", () => {
     await user.click(screen.getByRole("button", { name: "Estimate the risk" }));
 
     expect(await screen.findByText("Review this patient now")).toBeInTheDocument();
+    expect(screen.getByText("Emergency: a critical care team assesses. Monitor continuously.")).toBeInTheDocument();
     expect(screen.getByText("Heart rate: change since arrival")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Create a free account" })).toBeInTheDocument();
     expect(sent.find((s) => s.url.endsWith("/watch"))!.body).toMatchObject({ age: 68, sex: "male", hours: [{ hour: 1 }, { hour: 2, values: { HR: 118 } }] });
@@ -115,6 +117,13 @@ describe("observations from a file", () => {
 
     expect(hours).toEqual([{ hour: 3, values: { HR: 90 } }, { hour: 5, values: { HR: 95, Temp: 38.1 } }]);
     expect(readSheet("Heart rate;Temperature\n90;37,5\n", REFERENCE)).toEqual([{ hour: 1, values: { HR: 90, Temp: 37.5 } }]);
+  });
+
+  it("reads the two yes or no questions of NEWS2", () => {
+    const hours = readSheet("HR,Confused,Oxygen\n90,no,1\n92,,\n", REFERENCE);
+
+    expect(hours).toEqual([{ hour: 1, values: { HR: 90 }, confused: false, oxygen: true }, { hour: 2, values: { HR: 92 } }]);
+    expect(() => readSheet("HR,Oxygen\n90,maybe\n", REFERENCE)).toThrow("should be yes or no");
   });
 
   it.each([

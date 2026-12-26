@@ -35,13 +35,13 @@ class WardService:
         self._audit.record(AuditEvent(self._actor, "patient_saved", f"#{saved.id}"))  # never the values
         return saved, found
 
-    def add_hour(self, stay_id: int, hour: int, values: dict) -> tuple[Stay, dict]:
+    def add_hour(self, stay_id: int, record: dict) -> tuple[Stay, dict]:
         stay = self._get(stay_id)
-        if hour <= stay.hours[-1]["hour"]:
+        if record["hour"] <= stay.hours[-1]["hour"]:
             raise InvalidInputError(OLDER)
         if len(stay.hours) >= MOST_HOURS:
             raise InvalidInputError("This stay has as many hours as one record can hold.")
-        assessed, found = self._assessed(replace(stay, hours=[*stay.hours, {"hour": hour, "values": values}]))
+        assessed, found = self._assessed(replace(stay, hours=[*stay.hours, record]))
         saved = self._stays.replace(assessed)
         self._audit.record(AuditEvent(self._actor, "patient_updated", f"#{stay_id}"))
         return saved, found
