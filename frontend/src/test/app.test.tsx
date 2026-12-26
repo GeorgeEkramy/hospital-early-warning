@@ -52,7 +52,7 @@ const WATCH = {
   reasons: [["HR_change", 0.8], ["ICULOS", -0.1]],
   hours: [{ hour: 1, risk: 0.01, news2: 0, response: "routine", alarm: false }, { hour: 2, risk: 0.09, news2: 7, response: "emergency", alarm: true }],
 };
-const PATIENT = { id: 3, label: "Bed 4", age: 68, male: true, risk: 0.09, news2: 7, alarm: true, updated_at: "2026-05-01T10:00:00Z" };
+const PATIENT = { id: 3, label: "Bed 4", age: 68, male: true, risk: 0.09, news2: 7, alarm: true, seen: false, updated_at: "2026-05-01T10:00:00Z" };
 const alarm = (threshold: number, sensitivity: number, falseDay: number) => ({ threshold, sensitivity, false_alarms_per_patient_day: falseDay, alarm_precision: 0.08, median_hours_before_onset: 7, utility: 0.4 });
 const MODELS = { sepsis: { auc: 0.85, patients: 40336, threshold: 0.03, at_threshold: alarm(0.03, 0.7, 0.6), curve: [alarm(0.08, 0.4, 0.2), alarm(0.03, 0.7, 0.6), alarm(0.01, 0.9, 2)], news2: { auc: 0.67, ...alarm(5, 0.8, 1.3) } } };
 
@@ -88,8 +88,22 @@ describe("watching a patient", () => {
     expect(await problems()).toEqual([]);
   });
 
+  it("answers an alarm and ticks the first hour's steps", async () => {
+    const detail = { ...PATIENT, hours: EXAMPLES[0]!.hours, watch: WATCH, responses: [] };
+    const answered = { ...detail, seen: true, responses: [{ decision: "sepsis", hour: 2, at: new Date().toISOString(), by: "nurse", steps: {} }] };
+    const sent = server({ "/patients/3": detail, "/patients/3/responses": answered, "/patients/3/steps/cultures": answered, "/reference": REFERENCE }, "nurse");
+    renderApp("/ward/3");
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Treating as sepsis" }));
+
+    expect(await screen.findByText("First hour: 60 minutes left.")).toBeInTheDocument();
+    await user.click(screen.getByRole("checkbox", { name: "Take blood cultures before antibiotics" }));
+    await waitFor(() => expect(sent.some((s) => s.url.includes("/steps/cultures"))).toBe(true));
+    expect(await problems()).toEqual([]);
+  });
+
   it("lets the demo look but not add", async () => {
-    server({ "/patients/3": { ...PATIENT, hours: EXAMPLES[0]!.hours, watch: WATCH }, "/reference": REFERENCE }, "demo-visitor");
+    server({ "/patients/3": { ...PATIENT, hours: EXAMPLES[0]!.hours, watch: WATCH, responses: [] }, "/reference": REFERENCE }, "demo-visitor");
     renderApp("/ward/3");
 
     expect(await screen.findByRole("heading", { level: 1, name: "Bed 4" })).toBeInTheDocument();

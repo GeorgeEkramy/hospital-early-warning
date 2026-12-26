@@ -11,6 +11,8 @@ export const SERVER_MESSAGES = [
   msg("Your list is full. Remove a patient before adding another."),
   msg("The new hour must be later than the hours already recorded."),
   msg("This stay has as many hours as one record can hold."),
+  msg("This patient has as many answers as one record can hold."),
+  msg("Record that you are treating this as sepsis before ticking a step."),
   msg("List the hours in order, each one once."),
   msg("{field} does not look right. It is between {low} and {high}: check the number and its unit."),
   msg("Hours"),

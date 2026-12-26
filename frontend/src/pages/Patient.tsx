@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useNavigate, useParams } from "react-router";
+import { AlarmAnswer } from "../components/AlarmAnswer";
 import { Button, Card, ErrorNote, Field, Loading, PageHeader, Select } from "../components/ui";
 import { WatchResult } from "../components/WatchResult";
 import * as api from "../lib/api";
@@ -50,6 +51,7 @@ export default function Patient() {
       />
       <div className="space-y-4">
         {remove.error && <ErrorNote error={remove.error} />}
+        <AlarmAnswer patient={data} own={own} />
         <WatchResult watch={data.watch} />
         {own && signals.data && <NextHour patient={data} signals={signals.data} onSaved={(saved) => queries.setQueryData(key, saved)} />}
       </div>

@@ -1,6 +1,7 @@
 """The patients an account is watching."""
 
 from dataclasses import replace
+from datetime import UTC, datetime
 
 from ..core.errors import ConflictError, InvalidInputError, NotFoundError
 from ..domain.entities import AuditEvent, Page, Stay
@@ -12,6 +13,8 @@ FULL = "Your list is full. Remove a patient before adding another."
 OLDER = "The new hour must be later than the hours already recorded."
 MOST_PATIENTS = 200
 MOST_HOURS = 336  # two weeks
+MOST_ANSWERS = 100
+UNDECIDED = "Record that you are treating this as sepsis before ticking a step."
 
 
 class WardService:
@@ -57,6 +60,37 @@ class WardService:
     def get(self, stay_id: int) -> tuple[Stay, dict]:
         stay = self._get(stay_id)
         return stay, watch(self._model, stay.hours, stay.age, stay.male)
+
+    def answer(self, stay_id: int, decision: str) -> tuple[Stay, dict]:
+        """What somebody decided about this patient's alarm, with who and when."""
+        stay = self._get(stay_id)
+        if len(stay.responses) >= MOST_ANSWERS:
+            raise InvalidInputError("This patient has as many answers as one record can hold.")
+        response = {
+            "decision": decision,
+            "hour": stay.hours[-1]["hour"],
+            "at": datetime.now(UTC).isoformat(),
+            "by": self._actor,
+            "steps": {},
+        }
+        saved = self._stays.replace(replace(stay, responses=[*stay.responses, response]))
+        self._audit.record(AuditEvent(self._actor, "alarm_answered", f"#{stay_id}"))
+        return self.get(saved.id)
+
+    def step(self, stay_id: int, step: str, done: bool) -> tuple[Stay, dict]:
+        """Tick or untick one step of the bundle. The first tick keeps its time."""
+        stay = self._get(stay_id)
+        if not stay.responses or stay.responses[-1]["decision"] != "sepsis":
+            raise InvalidInputError(UNDECIDED)
+        steps = dict(stay.responses[-1]["steps"])
+        if done:
+            steps.setdefault(step, datetime.now(UTC).isoformat())
+        else:
+            steps.pop(step, None)
+        latest = stay.responses[-1] | {"steps": steps}
+        saved = self._stays.replace(replace(stay, responses=[*stay.responses[:-1], latest]))
+        self._audit.record(AuditEvent(self._actor, "patient_updated", f"#{stay_id}"))
+        return self.get(saved.id)
 
     def remove(self, stay_id: int) -> None:
         if not self._stays.remove(stay_id):

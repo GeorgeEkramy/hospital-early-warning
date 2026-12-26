@@ -35,6 +35,15 @@ EXAMPLES = (
         {1: {"confused": False, "oxygen": False}, 14: {"oxygen": True}, 17: {"confused": True}},
     ),
     _stay("Bed 7", 54, "female", 18, {}, {3: {"WBC": 7.4, "Creatinine": 0.8, "Hgb": 12.9}}),
+    # The public demo shows this one already answered, with the first two steps done.
+    _stay(
+        "Bed 9",
+        72,
+        "female",
+        16,
+        {"HR": 2.2, "Resp": 0.6, "Temp": 0.11, "SBP": -2.0, "DBP": -1.0, "MAP": -1.4, "O2Sat": -0.2},
+        {12: {"WBC": 16.2, "Lactate": 2.8, "Creatinine": 1.5}},
+    ),
     _stay(
         "Bed 2",
         79,

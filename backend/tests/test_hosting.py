@@ -72,14 +72,16 @@ def test_the_shared_demo_shows_examples_and_keeps_nothing_of_a_visitor(hosted):
     token = {"Authorization": f"Bearer {session['access_token']}"}
 
     listed = hosted.get("/api/v1/patients", headers=token).json()
-    assert {p["label"] for p in listed["items"]} == {"Bed 2", "Bed 4", "Bed 7"}
-    top, bottom = listed["items"][0], listed["items"][-1]
-    assert top["label"] == "Bed 4" and top["alarm"] and not bottom["alarm"] and top["risk"] > bottom["risk"]
+    assert {p["label"] for p in listed["items"]} == {"Bed 2", "Bed 4", "Bed 7", "Bed 9"}
+    found = {p["label"]: p for p in listed["items"]}
+    assert found["Bed 4"]["alarm"] and not found["Bed 4"]["seen"]
+    assert found["Bed 9"]["alarm"] and found["Bed 9"]["seen"]
+    assert not found["Bed 7"]["alarm"] and listed["items"][0]["risk"] > listed["items"][-1]["risk"]
     mine = {"age": 30, "sex": "female", "hours": [{"hour": 1, "values": {"HR": 90}}]}
     refused = hosted.post("/api/v1/patients", json=mine, headers=token)
     assert refused.status_code == 403 and "shared" in refused.json()["message"]
     assert hosted.delete(f"/api/v1/patients/{listed['items'][0]['id']}", headers=token).status_code == 403
-    assert hosted.get("/api/v1/patients", headers=token).json()["total"] == 3
+    assert hosted.get("/api/v1/patients", headers=token).json()["total"] == 4
 
 
 def test_the_demo_is_closed_unless_asked_for(client):

@@ -1,6 +1,6 @@
 /** Everything the server names by a code, said in words. */
 import { msg, t } from "../i18n";
-import type { Escalation } from "./types";
+import type { Decision, Escalation, Step } from "./types";
 
 export const SIGNALS: Record<string, string> = {
   HR: msg("Heart rate"),
@@ -51,6 +51,22 @@ export const RESPONSES: Record<Escalation, string> = {
   ward: msg("One sign is very abnormal: the ward doctor reviews. Repeat at least every hour."),
   urgent: msg("Urgent: a clinician skilled in acute care assesses. Repeat at least every hour."),
   emergency: msg("Emergency: a critical care team assesses. Monitor continuously."),
+};
+
+export const DECISIONS: Record<Decision, string> = {
+  sepsis: msg("Treating as sepsis"),
+  not_sepsis: msg("Assessed: not sepsis"),
+  already: msg("Already being treated"),
+  later: msg("Will check again"),
+};
+
+/** The Surviving Sepsis Campaign hour-1 bundle (2018), in its order. */
+export const STEPS: Record<Step, string> = {
+  lactate: msg("Measure lactate; repeat it if above 2 mmol/L"),
+  cultures: msg("Take blood cultures before antibiotics"),
+  antibiotics: msg("Give broad-spectrum antibiotics"),
+  fluids: msg("If pressure is low or lactate is 4 or more: 30 mL/kg of crystalloid fluid"),
+  vasopressors: msg("If pressure stays low: vasopressors to keep mean pressure at 65 or more"),
 };
 
 const DERIVED: Record<string, string> = {

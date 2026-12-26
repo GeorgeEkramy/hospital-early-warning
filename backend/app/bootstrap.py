@@ -23,6 +23,7 @@ from .infrastructure.repositories import SqlAuditLog, SqlStayRepository, SqlUser
 from .services.wards import WardService
 
 logger = logging.getLogger(__name__)
+ANSWERED = "Bed 9"
 
 
 def add_examples(session: Session, box: SecretBox, model: Sepsis) -> None:
@@ -33,7 +34,13 @@ def add_examples(session: Session, box: SecretBox, model: Sepsis) -> None:
     ward = WardService(stays, SqlAuditLog(session), DEMO_USERNAME, model)
     for example in EXAMPLES:
         male = example["sex"] == "male"
-        ward.save(Stay(example["label"], example["age"], male, example["hours"], created_by=DEMO_USERNAME))
+        saved, _ = ward.save(
+            Stay(example["label"], example["age"], male, example["hours"], created_by=DEMO_USERNAME)
+        )
+        if example["label"] == ANSWERED:  # so that a visitor sees what answering an alarm looks like
+            ward.answer(saved.id, "sepsis")
+            for step in ("lactate", "cultures"):
+                ward.step(saved.id, step, True)
 
 
 def run(
