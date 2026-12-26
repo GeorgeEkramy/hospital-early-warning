@@ -3,8 +3,13 @@
 _FIRST = {"HR": 82, "Resp": 16, "Temp": 36.9, "SBP": 124, "DBP": 74, "MAP": 90, "O2Sat": 97}
 
 
-def _stay(label: str, age: int, sex: str, hours: int, step: dict, labs: dict) -> dict:
-    """Vital signs move by ``step`` an hour, with a small fixed wobble; ``labs`` are {hour: values}."""
+def _stay(
+    label: str, age: int, sex: str, hours: int, step: dict, labs: dict, asked: dict | None = None
+) -> dict:
+    """Vital signs move by ``step`` an hour, with a small fixed wobble; ``labs`` are {hour: values}.
+
+    ``asked`` are {hour: {"confused": bool, "oxygen": bool}}, what NEWS2 also wants to know.
+    """
     records = []
     for hour in range(1, hours + 1):
         wobble = (hour * 7) % 3 - 1  # -1, 0 or 1, the same every time
@@ -12,7 +17,7 @@ def _stay(label: str, age: int, sex: str, hours: int, step: dict, labs: dict) ->
             key: round(first + step.get(key, 0) * hour + (wobble if key != "Temp" else wobble / 10), 1)
             for key, first in _FIRST.items()
         }
-        records.append({"hour": hour, "values": values | labs.get(hour, {})})
+        records.append({"hour": hour, "values": values | labs.get(hour, {})} | (asked or {}).get(hour, {}))
     return {"label": label, "age": age, "sex": sex, "hours": records}
 
 
@@ -27,6 +32,7 @@ EXAMPLES = (
             2: {"WBC": 9.1, "Creatinine": 0.9},
             14: {"WBC": 17.8, "Lactate": 3.4, "Creatinine": 1.7, "Platelets": 130},
         },
+        {1: {"confused": False, "oxygen": False}, 14: {"oxygen": True}, 17: {"confused": True}},
     ),
     _stay("Bed 7", 54, "female", 18, {}, {3: {"WBC": 7.4, "Creatinine": 0.8, "Hgb": 12.9}}),
     _stay(

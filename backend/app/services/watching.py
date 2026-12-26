@@ -15,11 +15,18 @@ def watch(model: Sepsis, hours: list[dict], age: int, male: bool, threshold: flo
     return {
         "enough": bool(found.hours),
         "vitals_seen": found.vitals_seen,
+        "consciousness": found.consciousness,
         "threshold": threshold,
         "usual": model.meta["rate"],  # share of all hours that were labelled septic
         "reasons": found.reasons,
         "hours": [
-            {"hour": h.hour, "risk": h.risk, "news2": h.news2, "alarm": bool(ring)}
+            {
+                "hour": h.hour,
+                "risk": h.risk,
+                "news2": h.news2,
+                "response": h.response,
+                "alarm": bool(ring),
+            }
             for h, ring in zip(found.hours, rings, strict=True)
         ],
     }

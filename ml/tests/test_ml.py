@@ -6,7 +6,7 @@ from wardwatch_ml import alarms, readmit
 from wardwatch_ml.catalog import SIGNALS
 from wardwatch_ml.examples import EXAMPLES
 from wardwatch_ml.features import features
-from wardwatch_ml.rules import news2
+from wardwatch_ml.rules import news2, points, response
 
 
 def stay(patient: int, hours: int, seed: int) -> pd.DataFrame:
@@ -45,6 +45,24 @@ def test_news2_adds_the_published_points():
     ill = {"Resp": 26, "O2Sat": 90, "SBP": 88, "HR": 135, "Temp": 39.5, "FiO2": 0.4}
 
     assert news2(pd.DataFrame([calm, ill])).tolist() == [0, 3 + 3 + 3 + 3 + 2 + 2]
+
+
+def test_news2_counts_consciousness_and_oxygen_and_names_the_response():
+    calm = {"Resp": 16, "O2Sat": 98, "SBP": 120, "HR": 70, "Temp": 37, "FiO2": np.nan}
+    signs = points(
+        pd.DataFrame(
+            [
+                calm,
+                calm | {"HR": 100},  # 1
+                calm | {"Confused": 1},  # one sign scoring 3
+                calm | {"HR": 115, "Resp": 22, "Oxygen": 1},  # 6
+                calm | {"HR": 135, "Resp": 26, "Confused": 1},  # 9
+            ]
+        ).fillna({"Confused": 0, "Oxygen": 0})
+    )
+
+    assert signs.sum(axis=1).tolist() == [0, 1, 3, 6, 9]
+    assert response(signs) == ["routine", "nurse", "ward", "urgent", "emergency"]
 
 
 def test_an_alarm_is_silent_for_eight_hours_and_counted_against_onset():

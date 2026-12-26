@@ -38,12 +38,18 @@ export interface Signal {
 export interface HourIn {
   hour: number;
   values: Record<string, number>;
+  /** New confusion or not fully alert, and breathing added oxygen: NEWS2 asks, the model does not. */
+  confused?: boolean;
+  oxygen?: boolean;
 }
+
+export type Escalation = "routine" | "nurse" | "ward" | "urgent" | "emergency";
 
 export interface HourOut {
   hour: number;
   risk: number;
   news2: number;
+  response: Escalation;
   alarm: boolean;
 }
 
@@ -51,6 +57,8 @@ export interface Watch {
   /** False when too few vital signs were measured to say anything. */
   enough: boolean;
   vitals_seen: number;
+  /** Consciousness was recorded at least once, so NEWS2 counts it. */
+  consciousness: boolean;
   threshold: number;
   /** The share of all hours that were labelled septic: what an estimate is compared with. */
   usual: number;

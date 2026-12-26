@@ -1,5 +1,6 @@
 /** Everything the server names by a code, said in words. */
 import { msg, t } from "../i18n";
+import type { Escalation } from "./types";
 
 export const SIGNALS: Record<string, string> = {
   HR: msg("Heart rate"),
@@ -35,6 +36,21 @@ export const SIGNALS: Record<string, string> = {
   WBC: msg("White blood cells"),
   Fibrinogen: msg("Fibrinogen"),
   Platelets: msg("Platelets"),
+};
+
+/** What NEWS2 asks besides numbers, answered yes or no for an hour. */
+export const ASKED = [
+  ["confused", msg("New confusion or not fully alert")],
+  ["oxygen", msg("Breathing extra oxygen")],
+] as const;
+
+/** Royal College of Physicians, NEWS2 (2017), chart 4: how often to look, and who. */
+export const RESPONSES: Record<Escalation, string> = {
+  routine: msg("Routine: repeat the observations at least every 12 hours."),
+  nurse: msg("Low: a registered nurse assesses. Repeat at least every 4 to 6 hours."),
+  ward: msg("One sign is very abnormal: the ward doctor reviews. Repeat at least every hour."),
+  urgent: msg("Urgent: a clinician skilled in acute care assesses. Repeat at least every hour."),
+  emergency: msg("Emergency: a critical care team assesses. Monitor continuously."),
 };
 
 const DERIVED: Record<string, string> = {

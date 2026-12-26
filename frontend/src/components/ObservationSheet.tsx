@@ -3,7 +3,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { whole } from "../lib/format";
 import type { HourIn, Signal } from "../lib/types";
-import { signalName } from "../lib/words";
+import { ASKED, signalName } from "../lib/words";
 import { t } from "../i18n";
 import { Button, cx } from "./ui";
 
@@ -27,6 +27,10 @@ export function ObservationSheet({ signals, hours, onChange }: Props) {
     if (text === "") delete values[key];
     else values[key] = Number(text);
     onChange(hours.map((h, i) => (i === index ? { ...h, values } : h)));
+  }
+
+  function answer(index: number, key: "confused" | "oxygen", text: string) {
+    onChange(hours.map((h, i) => (i === index ? { ...h, [key]: text === "" ? undefined : text === "yes" } : h)));
   }
 
   const next = () => onChange([...hours, { hour: (hours.at(-1)?.hour ?? 0) + 1, values: {} }]);
@@ -69,6 +73,27 @@ export function ObservationSheet({ signals, hours, onChange }: Props) {
                       onChange={(event) => set(first + i, signal.key, event.target.value)}
                       className={cx("tabular min-h-11 w-20 rounded-lg border border-line bg-surface px-2 text-base sm:text-sm")}
                     />
+                  </td>
+                ))}
+              </tr>
+            ))}
+            {ASKED.map(([key, name]) => (
+              <tr key={key}>
+                <th scope="row" className="sticky start-0 z-10 bg-surface px-2 py-1 text-start font-normal">
+                  <span className="block max-w-40 wrap-anywhere sm:max-w-none">{t(name)}</span>
+                </th>
+                {shown.map((h, i) => (
+                  <td key={h.hour} className="p-1">
+                    <select
+                      aria-label={t("{name}, hour {hour}", { name: t(name), hour: whole(h.hour) })}
+                      value={h[key] === undefined ? "" : h[key] ? "yes" : "no"}
+                      onChange={(event) => answer(first + i, key, event.target.value)}
+                      className="min-h-11 w-20 rounded-lg border border-line bg-surface px-1 text-base sm:text-sm"
+                    >
+                      <option value="">–</option>
+                      <option value="no">{t("No")}</option>
+                      <option value="yes">{t("Yes")}</option>
+                    </select>
                   </td>
                 ))}
               </tr>

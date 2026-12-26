@@ -158,3 +158,20 @@ def test_an_api_key_can_score_but_not_read_the_ward(client, analyst):
     refused = client.get(PATIENTS, headers=key)
     assert refused.status_code == 403 and "score observations" in refused.json()["message"]
     assert client.post(FHIR, json=bundle(sick), headers=CSRF).status_code == 401
+
+
+def test_consciousness_and_oxygen_count_towards_news2_only(client):
+    hours = [{"hour": 1, "values": {"HR": 80, "Resp": 16, "Temp": 37, "SBP": 120}}]
+    body = {"age": 60, "sex": "female", "hours": hours}
+    plain = client.post("/api/v1/watch", json=body).json()
+
+    hours.append({"hour": 2, "values": {}, "confused": True, "oxygen": True})
+    hours.append({"hour": 3, "values": {"HR": 80}})
+    asked = client.post("/api/v1/watch", json=body).json()
+
+    assert plain["consciousness"] is False and plain["hours"][0]["response"] == "routine"
+    assert asked["consciousness"] is True
+    # what was recorded at hour 2 still stands at hour 3
+    assert [h["news2"] for h in asked["hours"]] == [0, 5, 5]
+    assert asked["hours"][-1]["response"] == "urgent"
+    assert asked["hours"][0]["risk"] == plain["hours"][0]["risk"]

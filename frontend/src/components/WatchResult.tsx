@@ -2,7 +2,7 @@
 import { BellRing, TrendingDown, TrendingUp } from "lucide-react";
 import { chance, decimal, whole } from "../lib/format";
 import type { Watch } from "../lib/types";
-import { inputName } from "../lib/words";
+import { inputName, RESPONSES } from "../lib/words";
 import { t } from "../i18n";
 import { SeriesChart } from "./SeriesChart";
 import { Badge, Card, Stat, Table, Warning } from "./ui";
@@ -32,7 +32,16 @@ export function WatchResult({ watch }: { watch: Watch }) {
           }
         />
         <Stat label={t("Alarms so far")} value={whole(rings.length)} note={rings.length ? t("Last at hour {hour}", { hour: whole(rings.at(-1)!.hour) }) : t("None")} />
-        <Stat label={t("NEWS2 score, without consciousness")} value={whole(now.news2)} note={now.news2 >= 5 ? t("5 or more asks for an urgent review") : t("Below the urgent level of 5")} />
+        <Stat
+          label={watch.consciousness ? t("NEWS2 score") : t("NEWS2 score, without consciousness")}
+          value={whole(now.news2)}
+          note={
+            <>
+              <span className="block font-medium text-ink">{t(RESPONSES[now.response])}</span>
+              <span className="mt-1 block">{t("Response levels from the Royal College of Physicians, NEWS2 (2017).")}</span>
+            </>
+          }
+        />
       </div>
       <Card title={t("Risk hour by hour")} hint={t("Large dots are alarms. After one, the same patient does not ring again for 8 hours.")}>
         <SeriesChart
