@@ -119,6 +119,15 @@ describe("watching a patient", () => {
     expect(await problems()).toEqual([]);
   });
 
+  it("warns a ward whose alarm rings far more often than in testing", async () => {
+    const record = { patients: 1, patient_days: 6, alarms: 12, alarms_per_patient_day: 2, expected_per_patient_day: 0.69, unanswered: 1, answers: { sepsis: 2, not_sepsis: 3, already: 0, later: 0 } };
+    server({ "/patients": { items: [PATIENT], total: 1 }, "/patients/record": record }, "nurse");
+    renderApp("/ward");
+
+    expect(await screen.findByText(/rings much more often here/)).toBeInTheDocument();
+    expect(await problems()).toEqual([]);
+  });
+
   it("lets the demo look but not add", async () => {
     server({ "/patients/3": { ...PATIENT, hours: EXAMPLES[0]!.hours, watch: WATCH, responses: [] }, "/reference": REFERENCE }, "demo-visitor");
     renderApp("/ward/3");

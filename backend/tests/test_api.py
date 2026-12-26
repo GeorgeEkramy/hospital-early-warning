@@ -215,3 +215,21 @@ def test_nobody_answers_another_accounts_alarm(client, admin, analyst):
 
 def test_the_answer_covers_as_long_as_the_alarm_stays_quiet():
     assert ANSWERED_FOR == SILENCE
+
+
+def test_a_ward_sees_how_often_its_own_alarm_rings(client, admin, analyst):
+    saved = client.post(PATIENTS, json=stay(DETERIORATING) | {"label": "Bed 4"}, headers=analyst).json()
+    client.post(PATIENTS, json=stay(STABLE) | {"label": "Bed 7"}, headers=analyst)
+
+    before = client.get(f"{PATIENTS}/record", headers=analyst).json()
+    client.post(f"{PATIENTS}/{saved['id']}/responses", json={"decision": "not_sepsis"}, headers=analyst)
+    after = client.get(f"{PATIENTS}/record", headers=analyst).json()
+
+    rang = sum(h["alarm"] for h in saved["watch"]["hours"])
+    assert before["patients"] == 2 and before["alarms"] == rang and before["unanswered"] == 1
+    assert before["patient_days"] == pytest.approx(36 / 24)
+    assert before["alarms_per_patient_day"] == pytest.approx(rang / 1.5)
+    assert 0.5 < before["expected_per_patient_day"] < 1
+    assert after["unanswered"] == 0 and after["answers"]["not_sepsis"] == 1
+    empty = client.get(f"{PATIENTS}/record", headers=admin).json()
+    assert empty["patients"] == 0 and empty["alarms_per_patient_day"] == 0

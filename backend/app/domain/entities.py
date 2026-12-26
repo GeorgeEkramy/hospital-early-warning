@@ -69,9 +69,15 @@ class Stay:
     alarm: bool = False  # the latest hour rings
     # {"decision", "hour", "at", "by", "steps": {step: when}}, oldest first
     responses: list[dict] = field(default_factory=list)
+    rang: int = 0  # how many times the alarm has rung over the stay
     id: int | None = None
     created_at: datetime | None = None
     updated_at: datetime | None = None
+
+    @property
+    def observed(self) -> int:
+        """Hours the patient has been watched, gaps included."""
+        return self.hours[-1]["hour"] - self.hours[0]["hour"] + 1
 
     @property
     def seen(self) -> bool:

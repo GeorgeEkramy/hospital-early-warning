@@ -14,6 +14,7 @@ from ..schemas import (
     PatientRequest,
     PatientSummary,
     StepIn,
+    WardRecord,
     WatchView,
 )
 from ..spreadsheet import csv_download
@@ -63,6 +64,11 @@ def export(wards: Wards) -> Response:
         for s in wards.search(0, 200).items
     )
     return csv_download("ward.csv", columns, rows)
+
+
+@router.get("/record", dependencies=[user_limit("limit_predict")])
+def record(wards: Wards) -> WardRecord:
+    return WardRecord.model_validate(wards.record())
 
 
 @router.get("/{stay_id}")

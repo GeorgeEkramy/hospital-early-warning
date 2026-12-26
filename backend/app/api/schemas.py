@@ -217,6 +217,16 @@ class AnswerView(BaseModel):
     steps: dict[str, datetime]
 
 
+class WardRecord(BaseModel):
+    patients: int
+    patient_days: float
+    alarms: int
+    alarms_per_patient_day: float
+    expected_per_patient_day: float
+    unanswered: int
+    answers: dict[Decision, int]
+
+
 class PatientSummary(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int

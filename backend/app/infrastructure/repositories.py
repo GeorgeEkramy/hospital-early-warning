@@ -225,6 +225,7 @@ class SqlStayRepository:
             male=kept["male"],
             hours=kept["hours"],
             responses=kept.get("responses", []),
+            rang=kept.get("rang", 0),
             created_by=row.created_by,
             risk=row.risk,
             news2=row.news2,
@@ -236,9 +237,8 @@ class SqlStayRepository:
 
     def _fill(self, row: StayRow, stay: Stay) -> Stay:
         row.label, row.risk, row.news2, row.alarm = stay.label, stay.risk, stay.news2, stay.alarm
-        row.sealed = self._box.seal(
-            json.dumps({"age": stay.age, "male": stay.male, "hours": stay.hours, "responses": stay.responses})
-        )
+        kept = ("age", "male", "hours", "responses", "rang")
+        row.sealed = self._box.seal(json.dumps({name: getattr(stay, name) for name in kept}))
         self._session.add(row)
         self._session.commit()
         return self._stay(row)
