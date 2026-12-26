@@ -1,0 +1,76 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hospital-early-warning"
+version = "1.0.0"
+description = "WardWatch: sepsis early warning and 30-day readmission risk, with a chosen alarm rate"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "argon2-cffi>=25.1",
+    "cryptography>=46",
+    "fastapi>=0.135",
+    "lightgbm>=4.6",
+    "limits[redis]>=5.0",
+    "numpy>=2.3",
+    "pandas>=2.3",
+    "prometheus-client>=0.22",
+    "psycopg[binary]>=3.3",
+    "pydantic>=2.12",
+    "pydantic-settings>=2.10",
+    "pyjwt>=2.10",
+    "segno>=1.6",
+    "sqlalchemy>=2.0.40",
+    "uvicorn[standard]>=0.40",
+]
+
+[project.optional-dependencies]
+train = [
+    "babel>=2.17",
+    "matplotlib>=3.10",
+    "pyarrow>=21",
+    "pyyaml>=6.0",
+    "scikit-learn>=1.7",
+]
+notebooks = [
+    "catboost>=1.2",
+    "nbclient>=0.10",
+    "nbformat>=5.10",
+]
+dev = [
+    "bandit>=1.9",
+    "httpx>=0.28",
+    "pip-audit>=2.9",
+    "pytest>=8.4",
+    "pytest-cov>=7.0",
+    "ruff>=0.15",
+]
+
+[tool.setuptools.packages.find]
+where = ["ml", "backend"]
+exclude = ["tests*"]
+
+[tool.pytest.ini_options]
+testpaths = ["ml/tests", "backend/tests"]
+pythonpath = ["ml", "backend"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 110
+src = ["ml", "backend"]
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "wardwatch_ml"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S", "SIM", "RUF"]
+ignore = ["RUF012"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "S105", "S106", "S311"]
+"backend/app/api/routes/*.py" = ["B008"]
