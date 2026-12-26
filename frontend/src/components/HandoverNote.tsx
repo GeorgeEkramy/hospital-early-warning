@@ -1,11 +1,11 @@
 /** An SBAR handover written from what is on screen. It is put together in the browser and sent nowhere. */
-import { ClipboardCopy, Printer } from "lucide-react";
+import { ClipboardCopy } from "lucide-react";
 import { useState } from "react";
-import { createPortal, flushSync } from "react-dom";
 import { chance, dateTime, listOf, whole } from "../lib/format";
 import type { Answer, HourIn, Sex, Signal, Watch } from "../lib/types";
 import { ASKED, DECISIONS, inputName, RESPONSES, signalName, STEPS } from "../lib/words";
 import { t } from "../i18n";
+import { PrintButton } from "./PrintButton";
 import { Button, Card } from "./ui";
 
 interface Props {
@@ -65,7 +65,6 @@ function note({ name, age, sex, hours, signals, watch, answer }: Props): [headin
 export function HandoverNote(props: Props) {
   const [copied, setCopied] = useState<string>();
   const [open, setOpen] = useState(false);
-  const [printing, setPrinting] = useState(false);
   if (!props.watch.enough) return null;
   const parts = open ? note(props) : [];
   const warning = t("Written by software from the recorded observations. Check it before you hand over.");
@@ -98,13 +97,6 @@ export function HandoverNote(props: Props) {
     </>
   );
 
-  function print() {
-    // The note goes straight under <body> while printing, where the print style shows it alone.
-    flushSync(() => setPrinting(true));
-    window.print();
-    setPrinting(false);
-  }
-
   return (
     <Card title={t("Handover note (SBAR)")} hint={t("Written here in your browser. Nothing is sent anywhere.")}>
       {!open && <Button onClick={() => setOpen(true)}>{t("Write the note")}</Button>}
@@ -115,14 +107,11 @@ export function HandoverNote(props: Props) {
             <Button onClick={() => void copy()}>
               <ClipboardCopy aria-hidden className="size-4" /> {t("Copy")}
             </Button>
-            <Button onClick={print}>
-              <Printer aria-hidden className="size-4" /> {t("Print")}
-            </Button>
+            <PrintButton>{body}</PrintButton>
           </div>
           <p role="status" className="text-sm">
             {copied}
           </p>
-          {printing && createPortal(<div className="print-only space-y-3 p-6 text-sm">{body}</div>, document.body)}
         </div>
       )}
     </Card>
