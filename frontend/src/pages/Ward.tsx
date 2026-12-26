@@ -52,7 +52,7 @@ export default function Ward() {
                 <td>{patient.risk === null ? t("Too little measured") : chance(patient.risk)}</td>
                 <td>
                   {patient.alarm ? (
-                    <Badge tone="danger">{t("Ringing")}</Badge>
+                    patient.seen ? <Badge tone="warn">{t("Answered")}</Badge> : <Badge tone="danger">{t("Ringing")}</Badge>
                   ) : (
                     <Badge tone="neutral">{t("Quiet")}</Badge>
                   )}

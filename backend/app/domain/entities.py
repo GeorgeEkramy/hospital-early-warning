@@ -6,6 +6,11 @@ from enum import StrEnum
 
 DEMO_USERNAME = "demo-visitor"  # the shared account of the optional public demo
 
+ANSWERED_FOR = 8  # hours an answer covers: as long as the same patient's alarm stays quiet
+DECISIONS = ("sepsis", "not_sepsis", "already", "later")
+# The Surviving Sepsis Campaign hour-1 bundle (2018).
+STEPS = ("lactate", "cultures", "antibiotics", "fluids", "vasopressors")
+
 
 class Role(StrEnum):
     ANALYST = "analyst"
@@ -62,9 +67,16 @@ class Stay:
     risk: float | None = None  # None until enough vital signs were measured
     news2: int = 0
     alarm: bool = False  # the latest hour rings
+    # {"decision", "hour", "at", "by", "steps": {step: when}}, oldest first
+    responses: list[dict] = field(default_factory=list)
     id: int | None = None
     created_at: datetime | None = None
     updated_at: datetime | None = None
+
+    @property
+    def seen(self) -> bool:
+        """Somebody answered recently enough to cover the latest hour."""
+        return bool(self.responses) and self.hours[-1]["hour"] < self.responses[-1]["hour"] + ANSWERED_FOR
 
 
 @dataclass(frozen=True)

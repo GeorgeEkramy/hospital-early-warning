@@ -10,7 +10,7 @@ from pydantic_core import PydanticCustomError
 from wardwatch_ml.catalog import SIGNALS
 from wardwatch_ml.readmit import CHOICES
 
-from ..domain.entities import Role
+from ..domain.entities import DECISIONS, Role
 
 
 class Strict(BaseModel):
@@ -198,6 +198,25 @@ class WatchView(BaseModel):
     hours: list[HourView]
 
 
+Decision = Literal[DECISIONS]
+
+
+class AnswerIn(Strict):
+    decision: Decision
+
+
+class StepIn(Strict):
+    done: bool
+
+
+class AnswerView(BaseModel):
+    decision: Decision
+    hour: int
+    at: datetime
+    by: str
+    steps: dict[str, datetime]
+
+
 class PatientSummary(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
@@ -207,6 +226,7 @@ class PatientSummary(BaseModel):
     risk: float | None
     news2: int
     alarm: bool
+    seen: bool  # the alarm was answered
     updated_at: datetime
 
 
@@ -217,6 +237,7 @@ class PatientPage(BaseModel):
 
 class PatientDetail(PatientSummary):
     hours: list[HourIn]
+    responses: list[AnswerView]
     watch: WatchView
 
 

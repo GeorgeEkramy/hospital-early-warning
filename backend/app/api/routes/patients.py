@@ -1,12 +1,21 @@
 """Watched patients of the signed-in account."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query, Response
 
-from ...domain.entities import Stay
+from ...domain.entities import STEPS, Stay
 from ..deps import OwnAccount, Wards, user_limit
-from ..schemas import HourIn, PatientDetail, PatientPage, PatientRequest, PatientSummary, WatchView
+from ..schemas import (
+    AnswerIn,
+    HourIn,
+    PatientDetail,
+    PatientPage,
+    PatientRequest,
+    PatientSummary,
+    StepIn,
+    WatchView,
+)
 from ..spreadsheet import csv_download
 
 router = APIRouter(prefix="/patients", tags=["patients"], dependencies=[user_limit("limit_default")])
@@ -16,6 +25,7 @@ def _detail(stay: Stay, found: dict) -> PatientDetail:
     return PatientDetail(
         **PatientSummary.model_validate(stay).model_dump(),
         hours=stay.hours,
+        responses=stay.responses,
         watch=WatchView.model_validate(found),
     )
 
@@ -38,9 +48,18 @@ def ward(
 
 @router.get("/export.csv")
 def export(wards: Wards) -> Response:
-    columns = ("label", "age", "sex", "risk", "news2", "alarm", "updated_at")
+    columns = ("label", "age", "sex", "risk", "news2", "alarm", "answered", "updated_at")
     rows = (
-        [s.label, s.age, "male" if s.male else "female", s.risk, s.news2, s.alarm, s.updated_at.isoformat()]
+        [
+            s.label,
+            s.age,
+            "male" if s.male else "female",
+            s.risk,
+            s.news2,
+            s.alarm,
+            s.seen,
+            s.updated_at.isoformat(),
+        ]
         for s in wards.search(0, 200).items
     )
     return csv_download("ward.csv", columns, rows)
@@ -54,6 +73,16 @@ def one(stay_id: int, wards: Wards) -> PatientDetail:
 @router.post("/{stay_id}/hours", dependencies=[OwnAccount, user_limit("limit_predict")])
 def add_hour(stay_id: int, body: HourIn, wards: Wards) -> PatientDetail:
     return _detail(*wards.add_hour(stay_id, body.record()))
+
+
+@router.post("/{stay_id}/responses", status_code=201, dependencies=[OwnAccount])
+def answer(stay_id: int, body: AnswerIn, wards: Wards) -> PatientDetail:
+    return _detail(*wards.answer(stay_id, body.decision))
+
+
+@router.patch("/{stay_id}/steps/{name}", dependencies=[OwnAccount])
+def step(stay_id: int, name: Literal[STEPS], body: StepIn, wards: Wards) -> PatientDetail:
+    return _detail(*wards.step(stay_id, name, body.done))
 
 
 @router.delete("/{stay_id}", status_code=204, dependencies=[OwnAccount])

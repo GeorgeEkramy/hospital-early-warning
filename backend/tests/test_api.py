@@ -3,6 +3,8 @@
 import pytest
 from conftest import CSRF, login
 
+from app.domain.entities import ANSWERED_FOR
+from wardwatch_ml.alarms import SILENCE
 from wardwatch_ml.examples import EXAMPLES
 
 WATCH = "/api/v1/watch"
@@ -175,3 +177,41 @@ def test_consciousness_and_oxygen_count_towards_news2_only(client):
     assert [h["news2"] for h in asked["hours"]] == [0, 5, 5]
     assert asked["hours"][-1]["response"] == "urgent"
     assert asked["hours"][0]["risk"] == plain["hours"][0]["risk"]
+
+
+def test_an_alarm_is_answered_and_the_first_hour_followed(client, analyst):
+    saved = client.post(PATIENTS, json=stay(DETERIORATING) | {"label": "Bed 4"}, headers=analyst).json()
+    path = f"{PATIENTS}/{saved['id']}"
+    assert saved["alarm"] and not saved["seen"] and saved["responses"] == []
+
+    early = client.patch(f"{path}/steps/lactate", json={"done": True}, headers=analyst)
+    assert early.status_code == 422 and "treating this as sepsis" in early.json()["message"]
+
+    answered = client.post(f"{path}/responses", json={"decision": "sepsis"}, headers=analyst).json()
+    assert answered["seen"] and answered["responses"][0]["by"] == "analyst"
+
+    def tick(done: bool) -> dict:
+        body = client.patch(f"{path}/steps/lactate", json={"done": done}, headers=analyst).json()
+        return body["responses"][0]["steps"]
+
+    first = tick(True)
+    assert list(first) == ["lactate"] and tick(True) == first and tick(False) == {}
+    assert client.patch(f"{path}/steps/prayer", json={"done": True}, headers=analyst).status_code == 422
+    nonsense = client.post(f"{path}/responses", json={"decision": "ignore"}, headers=analyst)
+    assert nonsense.status_code == 422
+
+    # the same silence as the alarm: eight hours later it wants an answer again
+    hour = DETERIORATING["hours"][-1]["hour"] + 8
+    later = client.post(f"{path}/hours", json={"hour": hour, "values": {"HR": 120}}, headers=analyst)
+    assert not later.json()["seen"]
+
+
+def test_nobody_answers_another_accounts_alarm(client, admin, analyst):
+    saved = client.post(PATIENTS, json=stay(DETERIORATING) | {"label": "Bed 4"}, headers=analyst).json()
+
+    path = f"{PATIENTS}/{saved['id']}/responses"
+    assert client.post(path, json={"decision": "sepsis"}, headers=admin).status_code == 404
+
+
+def test_the_answer_covers_as_long_as_the_alarm_stays_quiet():
+    assert ANSWERED_FOR == SILENCE

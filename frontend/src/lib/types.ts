@@ -85,10 +85,24 @@ export interface Patient {
   risk: number | null;
   news2: number;
   alarm: boolean;
+  /** Somebody answered the alarm recently enough to cover the latest hour. */
+  seen: boolean;
   updated_at: string;
 }
 
-export type PatientDetail = Patient & { hours: HourIn[]; watch: Watch };
+export type Decision = "sepsis" | "not_sepsis" | "already" | "later";
+export type Step = "lactate" | "cultures" | "antibiotics" | "fluids" | "vasopressors";
+
+/** What somebody decided about an alarm, and the bundle steps ticked since. */
+export interface Answer {
+  decision: Decision;
+  hour: number;
+  at: string;
+  by: string;
+  steps: Partial<Record<Step, string>>;
+}
+
+export type PatientDetail = Patient & { hours: HourIn[]; responses: Answer[]; watch: Watch };
 
 export interface Readmission {
   probability: number;
