@@ -109,6 +109,7 @@ describe("watching a patient", () => {
     const user = userEvent.setup();
     await user.click(await screen.findByRole("button", { name: "Write the note" }));
     expect(screen.queryByText(/New confusion or not fully alert: /)).not.toBeInTheDocument();
+    expect(screen.queryAllByText("The alarm has not been answered.").length).toBeGreaterThan(0);
 
     expect(screen.getByRole("heading", { name: "Recommendation" })).toBeInTheDocument();
     expect(screen.getByText("Heart rate 118 u (hour 2)")).toBeInTheDocument();
