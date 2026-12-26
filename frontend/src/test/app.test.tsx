@@ -102,6 +102,23 @@ describe("watching a patient", () => {
     expect(await problems()).toEqual([]);
   });
 
+  it("writes a handover note from what is on screen", async () => {
+    const hours = EXAMPLES[0]!.hours.map((h) => ({ ...h, confused: null, oxygen: null })); // as the API sends them
+    server({ "/patients/3": { ...PATIENT, hours, watch: WATCH, responses: [] }, "/reference": REFERENCE }, "nurse");
+    renderApp("/ward/3");
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Write the note" }));
+    expect(screen.queryByText(/New confusion or not fully alert: /)).not.toBeInTheDocument();
+    expect(screen.queryAllByText("The alarm has not been answered.").length).toBeGreaterThan(0);
+
+    expect(screen.getByRole("heading", { name: "Recommendation" })).toBeInTheDocument();
+    expect(screen.getByText("Heart rate 118 u (hour 2)")).toBeInTheDocument();
+    expect(screen.getByText("The alarm has not been answered.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Copy" }));
+    expect(await navigator.clipboard.readText()).toContain("SITUATION");
+    expect(await problems()).toEqual([]);
+  });
+
   it("lets the demo look but not add", async () => {
     server({ "/patients/3": { ...PATIENT, hours: EXAMPLES[0]!.hours, watch: WATCH, responses: [] }, "/reference": REFERENCE }, "demo-visitor");
     renderApp("/ward/3");

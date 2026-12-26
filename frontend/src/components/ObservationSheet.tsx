@@ -86,7 +86,7 @@ export function ObservationSheet({ signals, hours, onChange }: Props) {
                   <td key={h.hour} className="p-1">
                     <select
                       aria-label={t("{name}, hour {hour}", { name: t(name), hour: whole(h.hour) })}
-                      value={h[key] === undefined ? "" : h[key] ? "yes" : "no"}
+                      value={h[key] == null ? "" : h[key] ? "yes" : "no"}
                       onChange={(event) => answer(first + i, key, event.target.value)}
                       className="min-h-11 w-20 rounded-lg border border-line bg-surface px-1 text-base sm:text-sm"
                     >

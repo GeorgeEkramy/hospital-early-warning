@@ -39,8 +39,8 @@ export interface HourIn {
   hour: number;
   values: Record<string, number>;
   /** New confusion or not fully alert, and breathing added oxygen: NEWS2 asks, the model does not. */
-  confused?: boolean;
-  oxygen?: boolean;
+  confused?: boolean | null;
+  oxygen?: boolean | null;
 }
 
 export type Escalation = "routine" | "nurse" | "ward" | "urgent" | "emergency";

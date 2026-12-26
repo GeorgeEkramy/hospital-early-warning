@@ -45,6 +45,7 @@ export function AlarmAnswer({ patient, own }: { patient: PatientDetail; own: boo
             {t("{decision}: {name}, {time}, at hour {hour}.", { decision: t(DECISIONS[latest.decision]), name: latest.by, time: dateTime(latest.at), hour: whole(latest.hour) })}
           </p>
         )}
+        {!latest && !own && <p className="text-sm">{t("The alarm has not been answered.")}</p>}
         {own && !patient.seen && (
           <div role="group" aria-label={t("Answer the alarm")} className="flex flex-wrap gap-2">
             {(Object.keys(DECISIONS) as Decision[]).map((decision) => (
