@@ -7,6 +7,9 @@ within 30 days. The ward chooses how often the alarm may ring.**
 [![Security](https://github.com/GeorgeEkramy/hospital-early-warning/actions/workflows/security.yml/badge.svg)](https://github.com/GeorgeEkramy/hospital-early-warning/actions/workflows/security.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
+**Try it: <https://wardwatch-early-warning.vercel.app>**: watching a patient needs no account, and
+[*Try the demo*](https://wardwatch-early-warning.vercel.app/login) opens a made-up ward that nobody can change.
+
 > **Not a medical device.** A research demonstration on public data. It must not guide the care of a real
 > patient.
 
