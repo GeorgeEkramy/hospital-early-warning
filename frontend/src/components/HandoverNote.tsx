@@ -26,7 +26,8 @@ function latest(hours: HourIn[], signals: Signal[]): string[] {
     return at ? [`${signalName(s.key)} ${at.values[s.key]} ${s.unit} (${t("hour {hour}", { hour: whole(at.hour) })})`] : [];
   });
   const asked = ASKED.flatMap(([key, name]) => {
-    const at = last((h) => h[key] !== undefined);
+    // A saved patient's unasked question comes back as null, which must not read as "No".
+    const at = last((h) => h[key] != null);
     return at ? [`${t(name)}: ${at[key] ? t("Yes") : t("No")} (${t("hour {hour}", { hour: whole(at.hour) })})`] : [];
   });
   return [...measured, ...asked];
