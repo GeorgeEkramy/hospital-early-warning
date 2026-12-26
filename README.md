@@ -223,7 +223,8 @@ out. It is a mock, not certified.
 - The optional **public demo** shows made-up patients and can save or remove nothing.
 - Argon2id passwords, rotating refresh tokens in `HttpOnly` cookies, optional two-step sign-in (TOTP),
   recovery codes, API keys that can only score, audit log.
-- Rate limits per address and per user, shared across replicas; 1 MB body cap; strict Content-Security-Policy.
+- Rate limits per address and per user, counted across instances (in Redis, or in the database where there is
+  none); 1 MB body cap; strict Content-Security-Policy.
 - CI runs CodeQL, Bandit, `pip-audit`, `npm audit`, gitleaks, Trivy, Checkov and an OWASP ZAP scan.
 
 [Threat model](docs/security/threat-model.md) · [Review checklist](docs/security/code-review-checklist.md) ·
