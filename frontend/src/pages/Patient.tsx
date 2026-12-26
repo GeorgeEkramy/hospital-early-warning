@@ -4,6 +4,7 @@ import { Trash2 } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { AlarmAnswer } from "../components/AlarmAnswer";
+import { HandoverNote } from "../components/HandoverNote";
 import { Button, Card, ErrorNote, Field, Loading, PageHeader, Select } from "../components/ui";
 import { WatchResult } from "../components/WatchResult";
 import * as api from "../lib/api";
@@ -53,6 +54,9 @@ export default function Patient() {
         {remove.error && <ErrorNote error={remove.error} />}
         <AlarmAnswer patient={data} own={own} />
         <WatchResult watch={data.watch} />
+        {signals.data && (
+          <HandoverNote name={nameOf(data)} age={data.age} sex={data.male ? "male" : "female"} hours={data.hours} signals={signals.data} watch={data.watch} answer={data.responses.at(-1)} />
+        )}
         {own && signals.data && <NextHour patient={data} signals={signals.data} onSaved={(saved) => queries.setQueryData(key, saved)} />}
       </div>
     </>

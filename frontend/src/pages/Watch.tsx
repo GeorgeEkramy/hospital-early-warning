@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Activity, Save } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { Link } from "react-router";
+import { HandoverNote } from "../components/HandoverNote";
 import { ObservationSheet } from "../components/ObservationSheet";
 import { Button, Card, ErrorNote, Field, Loading, PageHeader, Select } from "../components/ui";
 import { WatchResult } from "../components/WatchResult";
@@ -94,6 +95,7 @@ export default function Watch() {
           {score.data && (
             <>
               <WatchResult watch={score.data} />
+              <HandoverNote name={t("This patient")} age={stay.age} sex={stay.sex} hours={stay.hours} signals={signals.data} watch={score.data} />
               <SaveToWard stay={stay} />
             </>
           )}
