@@ -3,6 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { Download } from "lucide-react";
 import { Link } from "react-router";
 import { Badge, Button, Card, Empty, ErrorNote, Loading, PageHeader, Table } from "../components/ui";
+import { WardRecordCard } from "../components/WardRecordCard";
 import * as api from "../lib/api";
 import { chance, dateTime, whole } from "../lib/format";
 import type { Patient } from "../lib/types";
@@ -63,6 +64,11 @@ export default function Ward() {
             ))}
           </Table>
         </Card>
+      )}
+      {items.length > 0 && (
+        <div className="mt-4">
+          <WardRecordCard />
+        </div>
       )}
     </>
   );

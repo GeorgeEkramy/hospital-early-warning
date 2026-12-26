@@ -102,6 +102,16 @@ export interface Answer {
   steps: Partial<Record<Step, string>>;
 }
 
+export interface WardRecord {
+  patients: number;
+  patient_days: number;
+  alarms: number;
+  alarms_per_patient_day: number;
+  expected_per_patient_day: number;
+  unanswered: number;
+  answers: Record<Decision, number>;
+}
+
 export type PatientDetail = Patient & { hours: HourIn[]; responses: Answer[]; watch: Watch };
 
 export interface Readmission {

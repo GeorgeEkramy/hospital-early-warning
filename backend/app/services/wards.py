@@ -1,10 +1,11 @@
 """The patients an account is watching."""
 
+from collections import Counter
 from dataclasses import replace
 from datetime import UTC, datetime
 
 from ..core.errors import ConflictError, InvalidInputError, NotFoundError
-from ..domain.entities import AuditEvent, Page, Stay
+from ..domain.entities import DECISIONS, AuditEvent, Page, Stay
 from ..domain.ports import AuditLog, StayRepository
 from .watching import watch
 
@@ -27,7 +28,11 @@ class WardService:
             return replace(stay, risk=None, news2=0, alarm=False), found
         latest = found["hours"][-1]
         return replace(
-            stay, risk=latest["risk"], news2=latest["news2"], alarm=latest["risk"] >= found["threshold"]
+            stay,
+            risk=latest["risk"],
+            news2=latest["news2"],
+            alarm=latest["risk"] >= found["threshold"],
+            rang=sum(h["alarm"] for h in found["hours"]),
         ), found
 
     def save(self, stay: Stay) -> tuple[Stay, dict]:
@@ -51,6 +56,28 @@ class WardService:
 
     def search(self, offset: int, limit: int) -> Page[Stay]:
         return self._stays.search(offset, limit)
+
+    def record(self) -> dict:
+        """How often the alarm rings on this ward, beside what testing led to expect.
+
+        A threshold does not carry over between hospitals, so a ward has to watch its own.
+        """
+        stays = self._stays.search(0, MOST_PATIENTS).items
+        days = sum(stay.observed for stay in stays) / 24
+        alarms = sum(stay.rang for stay in stays)
+        tested = self._model.meta["at_threshold"]
+        answers = Counter(answer["decision"] for stay in stays for answer in stay.responses)
+        return {
+            "patients": len(stays),
+            "patient_days": days,
+            "alarms": alarms,
+            "alarms_per_patient_day": alarms / days if days else 0.0,
+            # all alarms, right and wrong: testing reports the false ones and the share that are right
+            "expected_per_patient_day": tested["false_alarms_per_patient_day"]
+            / (1 - tested["alarm_precision"]),
+            "unanswered": sum(stay.alarm and not stay.seen for stay in stays),
+            "answers": {decision: answers[decision] for decision in DECISIONS},
+        }
 
     def _get(self, stay_id: int) -> Stay:
         if not (stay := self._stays.get(stay_id)):
