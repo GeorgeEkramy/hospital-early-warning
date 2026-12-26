@@ -54,17 +54,23 @@ def run(
     with sessions() as session:
         users = SqlUserRepository(session)
 
-        def ensure(username: str, secret: str, role: Role) -> None:
+        def ensure(username: str, secret: str, role: Role) -> bool:
+            """True only for the one caller that created the account."""
             if users.get_by_username(username):
-                return
+                return False
             try:
                 users.add(username, hasher.hash(secret), role)
             except IntegrityError:
                 session.rollback()
+                return False
+            return True
 
         if settings.demo:  # nobody is told this password: visitors enter without one
-            ensure(DEMO_USERNAME, secrets.token_urlsafe(32), Role.ANALYST)
-            if sepsis:
+            # Several instances can start at once on an empty database. The unique username lets exactly one
+            # create the demo account, and only that one fills the ward.
+            # ponytail: a start that dies half-way leaves a short ward; delete the demo account to refill it.
+            created = ensure(DEMO_USERNAME, secrets.token_urlsafe(32), Role.ANALYST)
+            if created and sepsis:
                 add_examples(session, SecretBox(settings.jwt_secret.get_secret_value()), sepsis)
         if len(password) >= 12:
             ensure(settings.admin_username, password, Role.ADMIN)
