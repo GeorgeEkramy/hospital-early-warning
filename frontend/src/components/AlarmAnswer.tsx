@@ -61,7 +61,7 @@ export function AlarmAnswer({ patient, own }: { patient: PatientDetail; own: boo
               {(Object.keys(STEPS) as Step[]).map((step) => (
                 <li key={step}>
                   <label className="flex min-h-11 items-center gap-3 text-sm">
-                    <input type="checkbox" className="size-5 shrink-0 accent-brand" checked={step in latest.steps} disabled={!own || tick.isPending} onChange={(event) => tick.mutate({ step, done: event.target.checked })} />
+                    <input type="checkbox" className="size-5 shrink-0 accent-brand" checked={tick.isPending && tick.variables.step === step ? tick.variables.done : step in latest.steps} disabled={!own || tick.isPending} onChange={(event) => tick.mutate({ step, done: event.target.checked })} />
                     <span className="min-w-0 flex-1 wrap-anywhere">{t(STEPS[step])}</span>
                     {latest.steps[step] && <span className="tabular shrink-0 text-ink-soft">{dateTime(latest.steps[step])}</span>}
                   </label>
