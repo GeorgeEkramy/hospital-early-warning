@@ -1,1 +1,1 @@
-"""Fraud detection API."""
+"""WardWatch API: sepsis early warning and readmission risk."""
