@@ -13,6 +13,11 @@ within 30 days. The ward chooses how often the alarm may ring.**
 > **Not a medical device.** A research demonstration on public data. It must not guide the care of a real
 > patient.
 
+![A walkthrough of WardWatch: a made-up patient's sepsis risk hour by hour, what moved the estimate, a handover note written in the browser, a ward sorted by risk, a 30-day readmission estimate, the alarm-rate slider, the measured figures, and the app in Arabic in the dark theme](docs/demo.webp)
+
+[The same in full quality (MP4, about a minute and a half)](docs/demo.mp4). Recorded from the live site by
+[`deploy/record_demo.py`](deploy/record_demo.py), using only made-up patients; record it again when the app changes.
+
 ![A patient's sepsis risk hour by hour, with the alarm and what moved the estimate](docs/screenshots/watch.png)
 
 | The ward, highest risk first | Choosing the alarm rate | In Arabic, right to left | On a phone |
@@ -273,6 +278,7 @@ PYTHONPATH=backend:ml pytest
 cd frontend && npx tsc --noEmit && npx eslint . && npx vitest run
 python deploy/smoke_test.py http://localhost:8080      # a running site, over HTTP
 python deploy/a11y_audit.py http://localhost:8080 frontend/node_modules/axe-core/axe.min.js
+python deploy/record_demo.py                              # record the README's video from the live site
 ```
 
 ## Limits
